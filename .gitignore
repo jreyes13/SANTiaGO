@@ -1,0 +1,30 @@
+# macOS / Xcode
+.DS_Store
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+DerivedData/
+build/
+.build/
+
+# Android / Gradle
+.gradle/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+.idea/
+captures/
+*.jks
+*.keystore
+
+# Secrets & Environment
+.env
+*.pem
+*.p12
+google-services.json
+GoogleService-Info.plist
+
+# Logs & Temp
+*.log
+tmp/
