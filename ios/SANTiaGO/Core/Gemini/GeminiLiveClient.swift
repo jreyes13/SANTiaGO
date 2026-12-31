@@ -76,6 +76,27 @@ final class GeminiLiveClient: NSObject, ObservableObject {
         sendRealtimeInput(field: "video", mimeType: "image/jpeg", data: jpegData)
     }
 
+    /// Envía una foto con una petición como un único turno, para que Gemini responda a esa imagen.
+    /// `realtimeInput` no garantiza el orden entre imagen y texto; `clientContent` sí.
+    func sendPhoto(_ jpegData: Data, request: String) {
+        guard isSetupComplete else { return }
+        sendJSON([
+            "clientContent": [
+                "turns": [[
+                    "role": "user",
+                    "parts": [
+                        ["inlineData": ["mimeType": "image/jpeg", "data": jpegData.base64EncodedString()]],
+                        ["text": request]
+                    ]
+                ]],
+                "turnComplete": true
+            ]
+        ])
+        startsNewTurn = true
+        transcripts.append(TranscriptEntry(speaker: .input, text: "📷"))
+        startsNewTurn = true
+    }
+
     private func sendSetup(settings: BridgeSettings, profile: PromptProfile) {
         let prompt = profile.systemPrompt(settings: settings)
 

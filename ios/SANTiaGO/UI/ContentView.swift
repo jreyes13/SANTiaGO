@@ -9,6 +9,9 @@ struct ContentView: View {
     @State private var cameraState: GlassesCameraState = .off
     @State private var lastFrame: UIImage?
     @State private var audioProblem: String?
+    @State private var photo: UIImage?
+    @State private var photoProblem: String?
+    @State private var isCapturing = false
     @State private var showSettings = false
     @State private var showConversation = false
 
@@ -37,16 +40,19 @@ struct ContentView: View {
                     problem: problem,
                     isEs: isEs,
                     onGlassesTap: toggleGlasses,
-                    onCaptionsTap: { showConversation = true }
+                    onCaptionsTap: { showConversation = true },
+                    photo: photo,
+                    onPhotoClose: { photo = nil }
                 )
-                SignalRow(meter: audioEngine.meter, seeing: seeing, gemini: geminiClient.state, isEs: isEs)
+                SignalRow(meter: audioEngine.meter, seeing: seeing, gemini: geminiClient.state,
+                          isEs: isEs, isPhotoMode: selectedMode == .photoQA)
                 ModeBar(mode: $selectedMode, lang: lang)
                     .disabled(isRunning || isStarting)
                     .opacity(isRunning || isStarting ? 0.5 : 1)
                 if selectedMode == .interpreter {
                     interpreterControls
                 }
-                MainButton(isRunning: isRunning, isBusy: isStarting, isEs: isEs, action: toggleSession)
+                controls
             }
             .padding(.horizontal)
             .padding(.bottom, 8)
@@ -110,6 +116,12 @@ struct ContentView: View {
         return false
     }
 
+    /// Lee el proveedor directamente: `glassesState` se actualiza un instante después.
+    private var isProviderConnected: Bool {
+        if case .connected = activeProvider.connectionState { return true }
+        return false
+    }
+
     /// Verde solo cuando llegan imágenes y Gemini las está recibiendo.
     private var seeing: SignalState {
         switch cameraState {
@@ -124,17 +136,21 @@ struct ContentView: View {
         if case .error(let message) = geminiClient.state { return message }
         if case .error(let message) = glassesState { return message }
         if case .failed(let message) = cameraState { return message }
-        return audioProblem
+        return audioProblem ?? photoProblem
     }
 
     private func cameraChanged(_ state: GlassesCameraState) {
         cameraState = state
-        if state == .off { lastFrame = nil }
+        if state == .off {
+            lastFrame = nil
+            photo = nil
+        }
     }
 
     private func frameArrived(_ jpegData: Data) {
         lastFrame = UIImage(data: jpegData)
-        if geminiClient.state == .active {
+        // En modo Foto el vídeo es solo un visor: Gemini recibe únicamente las fotos.
+        if geminiClient.state == .active, selectedMode == .liveMultimodal {
             geminiClient.sendVideoFrame(jpegData)
         }
     }
@@ -170,12 +186,18 @@ struct ContentView: View {
             audioEngine.interrupt()
         }
         audioProblem = nil
+        photoProblem = nil
         isStarting = true
         Task {
             defer { isStarting = false }
             // Primero la cámara: el iPhone cambia a la Wi-Fi de las gafas y ese cambio
             // cortaría un WebSocket ya abierto.
-            if selectedMode == .liveMultimodal && isGlassesConnected {
+            if selectedMode == .photoQA, !isProviderConnected {
+                // Sin gafas este modo no sirve de nada: conecta primero o no arranca.
+                await activeProvider.connect()
+                guard isProviderConnected else { return }
+            }
+            if selectedMode.usesCamera && isProviderConnected {
                 await activeProvider.startVideoStream(fps: settings.videoFPS)
             }
             do {
@@ -188,7 +210,60 @@ struct ContentView: View {
         }
     }
 
+    private func takePhoto() {
+        guard !isCapturing else { return }
+        isCapturing = true
+        photoProblem = nil
+        photo = nil
+        Task {
+            defer { isCapturing = false }
+            let data = await activeProvider.captureHighResPhoto()
+            // La sesión pudo detenerse mientras llegaba la foto.
+            guard geminiClient.state == .active else { return }
+            guard let data, let image = UIImage(data: data),
+                  let jpeg = Self.resized(image, maxSide: 1536).jpegData(compressionQuality: 0.8) else {
+                photoProblem = isEs ? "No se pudo hacer la foto. Inténtalo otra vez." : "Couldn't take the photo. Try again."
+                return
+            }
+            photo = image
+            geminiClient.sendPhoto(
+                jpeg,
+                request: "This is a new photo from my glasses. Describe what matters in one or two sentences; I may ask about it next."
+            )
+        }
+    }
+
+    /// Reduce la foto para no saturar el WebSocket y aplica su orientación.
+    private static func resized(_ image: UIImage, maxSide: CGFloat) -> UIImage {
+        let scale = min(1, maxSide / max(image.size.width, image.size.height))
+        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: size))
+        }
+    }
+
     // MARK: - Subvistas
+
+    @ViewBuilder
+    private var controls: some View {
+        if selectedMode == .photoQA && isRunning && !isStarting {
+            HStack(spacing: 32) {
+                MainButton(isRunning: true, isBusy: false, isEs: isEs, size: 54, action: toggleSession)
+                ShutterButton(
+                    isEnabled: geminiClient.state == .active && cameraState == .live,
+                    isCapturing: isCapturing,
+                    isEs: isEs,
+                    action: takePhoto
+                )
+                Color.clear.frame(width: 54, height: 54)
+            }
+            .sensoryFeedback(.impact, trigger: isCapturing) { _, capturing in capturing }
+        } else {
+            MainButton(isRunning: isRunning, isBusy: isStarting, isEs: isEs, action: toggleSession)
+        }
+    }
 
     private var interpreterControls: some View {
         HStack(spacing: 8) {

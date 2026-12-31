@@ -85,6 +85,10 @@ enum BridgeMode: String, CaseIterable, Identifiable, Codable {
         }
     }
 
+    var usesCamera: Bool {
+        self == .liveMultimodal || self == .photoQA
+    }
+
     var defaultProfile: PromptProfile {
         switch self {
         case .liveMultimodal, .audioOnly: return .assistant

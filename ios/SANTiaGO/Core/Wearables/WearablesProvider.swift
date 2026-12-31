@@ -97,6 +97,6 @@ final class MockWearablesProvider: WearablesProvider {
     }
 
     func captureHighResPhoto() async -> Data? {
-        return nil
+        Self.testFrame()
     }
 }

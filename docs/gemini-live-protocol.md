@@ -82,6 +82,23 @@ Nada más abrir el WebSocket, el cliente envía **un único mensaje JSON** `setu
   }
   ```
 
+#### Foto + Pregunta
+En este modo el vídeo no se envía: cada foto (JPEG, lado mayor de 1536 px) va con su petición en un único turno, para garantizar el orden.
+```json
+{
+  "clientContent": {
+    "turns": [{
+      "role": "user",
+      "parts": [
+        { "inlineData": { "mimeType": "image/jpeg", "data": "<BASE64_JPEG>" } },
+        { "text": "<PETICIÓN>" }
+      ]
+    }],
+    "turnComplete": true
+  }
+}
+```
+
 ### 3.3. Audio y Texto de Salida (Gemini → Cliente)
 * **Formato de audio recibido:** PCM 16-bit *little-endian*, mono, **24 kHz** (`audio/pcm;rate=24000`).
 * **Eventos clave a manejar en `serverContent`:**

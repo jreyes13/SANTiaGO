@@ -57,6 +57,7 @@ struct SignalRow: View {
     let seeing: SignalState
     let gemini: GeminiSessionState
     let isEs: Bool
+    var isPhotoMode = false
 
     private var hearing: SignalState {
         switch gemini {
@@ -84,6 +85,7 @@ struct SignalRow: View {
 
     private var seeingLabel: String {
         switch seeing {
+        case .on where isPhotoMode: return isEs ? "Cámara lista" : "Camera ready"
         case .on: return isEs ? "Te veo" : "Seeing"
         case .pending: return isEs ? "Abriendo…" : "Opening…"
         case .off: return isEs ? "Sin ver" : "Not seeing"
@@ -115,11 +117,19 @@ struct StageView: View {
     let isEs: Bool
     let onGlassesTap: () -> Void
     let onCaptionsTap: () -> Void
+    /// Foto enviada a Gemini; mientras se muestra, tapa el visor en directo.
+    var photo: UIImage?
+    var onPhotoClose: () -> Void = {}
 
     var body: some View {
         Color.black.opacity(0.35)
             .overlay {
-                if let frame {
+                if let photo {
+                    Image(uiImage: photo)
+                        .resizable()
+                        .scaledToFill()
+                        .accessibilityLabel(isEs ? "Foto enviada" : "Photo sent")
+                } else if let frame {
                     Image(uiImage: frame)
                         .resizable()
                         .scaledToFill()
@@ -130,8 +140,23 @@ struct StageView: View {
                 }
             }
             .overlay(alignment: .topLeading) { glassesChip.padding(12) }
+            .overlay(alignment: .topTrailing) {
+                if photo != nil {
+                    Button(action: onPhotoClose) {
+                        Image(systemName: "xmark")
+                            .font(.headline)
+                            .foregroundStyle(.white)
+                            .frame(width: 44, height: 44)
+                            .background(.black.opacity(0.55), in: Circle())
+                    }
+                    .padding(10)
+                    .accessibilityLabel(isEs ? "Volver a la cámara" : "Back to camera")
+                }
+            }
             .overlay(alignment: .bottom) { captionsOverlay }
             .clipShape(RoundedRectangle(cornerRadius: 28))
+            // La imagen se recorta a la vista, pero sin esto seguiría recibiendo toques fuera del visor.
+            .contentShape(RoundedRectangle(cornerRadius: 28))
             .overlay {
                 RoundedRectangle(cornerRadius: 28)
                     .strokeBorder(seeing.color.opacity(seeing == .off ? 0.4 : 1), lineWidth: seeing == .on ? 4 : 2)
@@ -285,11 +310,41 @@ extension BridgeMode {
     }
 }
 
+/// Disparador del modo Foto.
+struct ShutterButton: View {
+    let isEnabled: Bool
+    let isCapturing: Bool
+    let isEs: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            ZStack {
+                Circle().strokeBorder(.white, lineWidth: 4)
+                Circle().fill(.white).padding(8)
+                if isCapturing {
+                    ProgressView().tint(BrandTheme.surfaceDark)
+                } else {
+                    Image(systemName: "camera.fill")
+                        .font(.system(size: 24, weight: .semibold))
+                        .foregroundStyle(BrandTheme.surfaceDark)
+                }
+            }
+            .frame(width: 80, height: 80)
+            .opacity(isEnabled || isCapturing ? 1 : 0.35)
+        }
+        .buttonStyle(.plain)
+        .disabled(!isEnabled || isCapturing)
+        .accessibilityLabel(isEs ? "Hacer foto" : "Take photo")
+    }
+}
+
 /// Botón principal: iniciar, cargando o detener.
 struct MainButton: View {
     let isRunning: Bool
     let isBusy: Bool
     let isEs: Bool
+    var size: CGFloat = 80
     let action: () -> Void
 
     var body: some View {
@@ -300,11 +355,11 @@ struct MainButton: View {
                     ProgressView().tint(.white).controlSize(.large)
                 } else {
                     Image(systemName: isRunning ? "stop.fill" : "play.fill")
-                        .font(.system(size: 30, weight: .bold))
+                        .font(.system(size: size * 0.375, weight: .bold))
                         .foregroundStyle(.white)
                 }
             }
-            .frame(width: 80, height: 80)
+            .frame(width: size, height: size)
         }
         .buttonStyle(.plain)
         .disabled(isBusy)
