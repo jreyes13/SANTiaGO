@@ -45,7 +45,7 @@ class MockWearablesProvider : WearablesProvider {
         _connectionState.value = GlassesConnectionState.Connecting
         delay(500)
         _connectionState.value = GlassesConnectionState.Connected(
-            deviceName = "Ray-Ban Meta Gen 3 (Mock)",
+            deviceName = "Ray-Ban Meta Gen 2 (Mock)",
             batteryPercent = 88
         )
     }

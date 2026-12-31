@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Hoja superior (SANT - Oro Pastel Suave #B9995D) -->
+  <path d="M 456 626 C 350 510 342 290 512 118 C 682 290 674 510 568 626"
+        fill="none" stroke="#B9995D" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Hoja inferior izquierda (ia - Azul Pizarra #738AAD) -->
+  <path d="M 455 685 C 335 765 205 765 118 725 C 145 615 215 515 315 462"
+        fill="none" stroke="#738AAD" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Hoja inferior derecha (GO - Verde Salvia #809A7F) -->
+  <path d="M 709 462 C 809 515 879 615 906 725 C 819 765 689 765 569 685"
+        fill="none" stroke="#809A7F" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Arcos orbitales exteriores (estilo ST3LLA) -->
+  <path d="M 248 410 A 290 290 0 0 1 435 148"
+        fill="none" stroke="#738AAD" stroke-width="20" stroke-linecap="round" stroke-dasharray="36 26"/>
+  <path d="M 589 148 A 290 290 0 0 1 776 410"
+        fill="none" stroke="#B9995D" stroke-width="20" stroke-linecap="round" stroke-dasharray="36 26"/>
+  <path d="M 290 858 A 300 300 0 0 0 734 858"
+        fill="none" stroke="#809A7F" stroke-width="20" stroke-linecap="round"/>
+
+  <!-- Silueta de gafas inteligentes en la hoja superior (#B9995D) -->
+  <rect x="424" y="294" width="76" height="50" rx="18" fill="none" stroke="#B9995D" stroke-width="18"/>
+  <rect x="524" y="294" width="76" height="50" rx="18" fill="none" stroke="#B9995D" stroke-width="18"/>
+  <path d="M 500 314 Q 512 306 524 314" fill="none" stroke="#B9995D" stroke-width="16" stroke-linecap="round"/>
+
+  <!-- Chispa IA central (#738AAD) -->
+  <path d="M 512 430 L 526 468 L 564 482 L 526 496 L 512 534 L 498 496 L 460 482 L 498 468 Z"
+        fill="#738AAD"/>
+
+  <!-- Ondas de voz / tiempo real GO (#809A7F) -->
+  <line x1="686" y1="628" x2="686" y2="660" stroke="#809A7F" stroke-width="18" stroke-linecap="round"/>
+  <line x1="720" y1="610" x2="720" y2="678" stroke="#809A7F" stroke-width="18" stroke-linecap="round"/>
+  <line x1="754" y1="628" x2="754" y2="660" stroke="#809A7F" stroke-width="18" stroke-linecap="round"/>
+</svg>

@@ -95,7 +95,7 @@ class GeminiLiveClient(
     }
 
     private fun sendSetup(ws: WebSocket, settings: BridgeSettings, profile: PromptProfile) {
-        val prompt = settings.customSystemPrompt.trim().ifEmpty { profile.systemPrompt }
+        val prompt = profile.systemPrompt(settings)
         val setup = JSONObject().apply {
             put("setup", JSONObject().apply {
                 put("model", settings.modelName)

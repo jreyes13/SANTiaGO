@@ -1,6 +1,6 @@
 # SANTiaGO
 
-App puente (*bridge*) nativa para **iOS** y **Android** que conecta las gafas **Ray-Ban Meta (Gen 3)** con **Google Gemini Live API**, incluyendo conversación multimodal en tiempo real (audio + cámara POV) y **modo intérprete en tiempo real Checo ↔ Español**.
+App puente (*bridge*) nativa para **iOS** y **Android** que conecta las gafas **Ray-Ban Meta (Gen 2)** con **Google Gemini Live API**, incluyendo conversación multimodal en tiempo real (audio + cámara POV) y **modo intérprete multi-idioma en tiempo real**.
 
 ### ¿Por qué **SANTiaGO**?
 * **SANT:** Como un santo o compañero fiel que está siempre contigo.

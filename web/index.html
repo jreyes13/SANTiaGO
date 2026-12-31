@@ -3,117 +3,136 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SANTiaGO — Ray-Ban Meta Gen 3 × Gemini Live Bridge</title>
-  <meta name="description" content="App puente nativa para iOS y Android que conecta las gafas Ray-Ban Meta Gen 3 con Google Gemini Live API, incluyendo traducción simultánea Checo ↔ Español." />
-  <link rel="stylesheet" href="./styles.css" />
+  <title>SANTiaGO — Ray-Ban Meta Gen 2 × Gemini Live Bridge</title>
+  <meta name="description" content="App puente nativa para iOS y Android que conecta las gafas Ray-Ban Meta Gen 2 con Google Gemini Live API, incluyendo traducción simultánea multi-idioma en tiempo real." />
+  <link rel="icon" type="image/svg+xml" href="./SANTiaGO_logo.svg" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
-      <a href="#top" class="brand"><span class="c-sant">SANT</span><span class="c-ia">ia</span><span class="c-go">GO</span></a>
-      <nav class="nav">
-        <a href="#por-que">Por qué</a>
-        <a href="#modos">Modos</a>
-        <a href="#checo">Intérprete Checo</a>
-        <a href="#arquitectura">Arquitectura</a>
-        <a href="#paridad">iOS &amp; Android</a>
-      </nav>
+      <a href="#top" class="brand">
+        <img src="./SANTiaGO_logo.svg" alt="SANTiaGO logo" class="brand-logo" width="32" height="32" />
+        <span><span class="c-sant">SANT</span><span class="c-ia">ia</span><span class="c-go">GO</span></span>
+      </a>
+      <div class="topbar-right">
+        <nav class="nav">
+          <a href="#por-que" data-i18n="nav.why">Por qué</a>
+          <a href="#modos" data-i18n="nav.modes">Modos</a>
+          <a href="#interprete" data-i18n="nav.interpreter">Intérprete</a>
+          <a href="#arquitectura" data-i18n="nav.architecture">Arquitectura</a>
+          <a href="#paridad" data-i18n="nav.parity">iOS &amp; Android</a>
+        </nav>
+        <div class="lang-switch" role="group" aria-label="Language selector">
+          <button type="button" class="lang-btn active" data-lang="es">ES</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+      </div>
     </div>
   </header>
 
   <main id="top">
     <section class="hero container">
-      <div class="badge">Ray-Ban Meta Gen 3 • Meta DAT SDK • Gemini Live API</div>
-      <h1>Tu puente nativo entre <span>Ray-Ban Meta</span> y <span>Google Gemini</span></h1>
-      <p class="lead">
+      <div class="hero-banner">
+        <img src="./SANTiaGO_logo.svg" alt="SANTiaGO logo" class="hero-logo" width="112" height="112" />
+        <div class="hero-brand-text">
+          <div class="hero-wordmark">
+            <span class="c-sant">SANT</span><span class="c-ia">ia</span><span class="c-go">GO</span>
+          </div>
+          <p class="hero-tagline">Ray-Ban Meta Gen 2 × Gemini Live Bridge</p>
+        </div>
+      </div>
+      <div class="badge">Ray-Ban Meta Gen 2 • Meta DAT SDK • Gemini Live API</div>
+      <h1 data-i18n-html="hero.title">Tu puente nativo entre <span>Ray-Ban Meta</span> y <span>Google Gemini</span></h1>
+      <p class="lead" data-i18n-html="hero.lead">
         Meta no permite sustituir <em>"Hey Meta"</em> de forma nativa. <strong>SANTiaGO</strong> es un monorepo con dos apps nativas gemelas (<strong>SwiftUI</strong> en iOS y <strong>Jetpack Compose</strong> en Android) que conectan la cámara y el audio de tus gafas directamente a <strong>Gemini Live</strong> en tiempo real.
       </p>
       <div class="hero-actions">
-        <a href="#modos" class="btn btn-primary">Explorar los 4 modos</a>
-        <a href="#checo" class="btn btn-ghost">Ver Intérprete Checo ↔ Español</a>
+        <a href="#modos" class="btn btn-primary" data-i18n="hero.ctaModes">Explorar los 4 modos</a>
+        <a href="#interprete" class="btn btn-ghost" data-i18n="hero.ctaInterpreter">Ver Intérprete Multi-idioma</a>
       </div>
       <div class="name-pillars">
         <div class="pillar">
           <span class="pillar-key c-sant">SANT</span>
-          <p>Como un santo o ángel de la guarda digital que está siempre contigo.</p>
+          <p data-i18n="pillars.sant">Como un santo o ángel de la guarda digital que está siempre contigo.</p>
         </div>
         <div class="pillar">
           <span class="pillar-key c-ia">ia</span>
-          <p>Impulsado por Inteligencia Artificial multimodal (voz y visión).</p>
+          <p data-i18n="pillars.ia">Impulsado por Inteligencia Artificial multimodal (voz y visión).</p>
         </div>
         <div class="pillar">
           <span class="pillar-key c-go">GO</span>
-          <p>Pensado para funcionar <strong>ya</strong>, sin fricción y en tiempo real.</p>
+          <p data-i18n-html="pillars.go">Pensado para funcionar <strong>ya</strong>, sin fricción y en tiempo real.</p>
         </div>
       </div>
     </section>
 
     <section id="por-que" class="section container">
-      <h2>¿Por qué hace falta una app bridge?</h2>
+      <h2 data-i18n="why.title">¿Por qué hace falta una app bridge?</h2>
       <div class="grid-3">
         <article class="card">
-          <h3>Sin puente (Solo Bluetooth)</h3>
-          <p>Las gafas funcionan como auriculares estándar: puedes hablar con Gemini en el móvil, pero <strong>pierdes la cámara POV</strong> de las gafas.</p>
+          <h3 data-i18n="why.card1Title">Sin puente (Solo Bluetooth)</h3>
+          <p data-i18n-html="why.card1Desc">Las gafas funcionan como auriculares estándar: puedes hablar con Gemini en el móvil, pero <strong>pierdes la cámara POV</strong> de las gafas.</p>
         </article>
         <article class="card">
-          <h3>Con Meta DAT SDK</h3>
-          <p>Activando el <em>Developer Mode</em> en la app Meta AI, el toolkit oficial expone el stream de vídeo, captura de foto y audio hacia nuestra app.</p>
+          <h3 data-i18n="why.card2Title">Con Meta DAT SDK</h3>
+          <p data-i18n-html="why.card2Desc">Activando el <em>Developer Mode</em> en la app Meta AI, el toolkit oficial expone el stream de vídeo, captura de foto y audio hacia nuestra app.</p>
         </article>
         <article class="card">
-          <h3>Dos apps 100% nativas</h3>
-          <p>SwiftUI en iOS y Kotlin/Compose en Android garantizan control total sobre <code>AVAudioSession</code>, <code>ForegroundService</code> y baja latencia.</p>
+          <h3 data-i18n="why.card3Title">Dos apps 100% nativas</h3>
+          <p data-i18n-html="why.card3Desc">SwiftUI en iOS y Kotlin/Compose en Android garantizan control total sobre <code>AVAudioSession</code>, <code>ForegroundService</code> y baja latencia.</p>
         </article>
       </div>
     </section>
 
     <section id="modos" class="section container">
-      <h2>4 Modos de Operación</h2>
-      <p class="section-sub">Selecciona un modo para ver cómo gestiona cámara, audio y prompts en ambas plataformas.</p>
+      <h2 data-i18n="modes.title">4 Modos de Operación</h2>
+      <p class="section-sub" data-i18n="modes.sub">Selecciona un modo para ver cómo gestiona cámara, audio y prompts en ambas plataformas.</p>
       <div class="mode-tabs" role="tablist">
-        <button class="tab active" data-mode="live">Live Multimodal</button>
-        <button class="tab" data-mode="photo">Foto + Pregunta</button>
-        <button class="tab" data-mode="audio">Solo Audio</button>
-        <button class="tab" data-mode="interpreter">Intérprete Checo ↔ Español</button>
+        <button class="tab active" data-mode="live" data-i18n="modes.tabLive">Live Multimodal</button>
+        <button class="tab" data-mode="photo" data-i18n="modes.tabPhoto">Foto + Pregunta</button>
+        <button class="tab" data-mode="audio" data-i18n="modes.tabAudio">Solo Audio</button>
+        <button class="tab" data-mode="interpreter" data-i18n="modes.tabInterpreter">Intérprete Multi-idioma</button>
       </div>
       <div id="mode-detail" class="card mode-panel"></div>
     </section>
 
-    <section id="checo" class="section container">
+    <section id="interprete" class="section container">
       <div class="highlight-box">
-        <div class="badge">Caso Estrella</div>
-        <h2>Intérprete Simultáneo Checo 🇨🇿 ↔ Español 🇪🇸</h2>
-        <p>
-          Diseñado para conversaciones reales en checo sin sacar el móvil del bolsillo o con apoyo visual en pantalla:
+        <div class="badge" data-i18n="interpreter.badge">Caso Estrella • +70 idiomas vía Gemini Live</div>
+        <h2 data-i18n="interpreter.title">Intérprete Simultáneo Multi-idioma (🇨🇿 Checo, 🇪🇸 Español, 🇬🇧 Inglés…)</h2>
+        <p data-i18n-html="interpreter.desc">
+          Elige cualquier par de idiomas (<strong>Checo, Español, Inglés, Francés, Alemán, Italiano, Portugués, Polaco, Japonés</strong>) para conversaciones reales en tiempo real con tus gafas o AirPods:
         </p>
         <div class="grid-2">
           <div class="subcard">
-            <h3>1. Oído Privado (Unidireccional)</h3>
-            <p>El micrófono capta el checo del entorno y Gemini Live te susurra la traducción simultánea al español directamente en los altavoces de las gafas, con subtítulos en vivo en la pantalla del móvil.</p>
+            <h3 data-i18n="interpreter.card1Title">1. Oído Privado (Unidireccional)</h3>
+            <p data-i18n="interpreter.card1Desc">El micrófono capta el idioma del interlocutor y Gemini Live te susurra la traducción simultánea a tu idioma directamente en las gafas o AirPods, con subtítulos en vivo en la pantalla del móvil.</p>
           </div>
           <div class="subcard">
-            <h3>2. Conversación Bidireccional</h3>
-            <p>Lo que escuchas en checo se traduce al español para ti en las gafas; lo que dices en español sale traducido al checo natural por el altavoz del móvil para tu interlocutor.</p>
+            <h3 data-i18n="interpreter.card2Title">2. Conversación Bidireccional</h3>
+            <p data-i18n="interpreter.card2Desc">Lo que escuchas se traduce a tu idioma en tus auriculares/gafas; lo que dices sale traducido al idioma de tu interlocutor por el altavoz del móvil.</p>
           </div>
         </div>
       </div>
     </section>
 
     <section id="arquitectura" class="section container">
-      <h2>Arquitectura del Sistema</h2>
+      <h2 data-i18n="arch.title">Arquitectura del Sistema</h2>
       <div class="pipeline">
         <div class="node">
-          <strong>Ray-Ban Meta Gen 3</strong>
-          <span>Cámara POV • Micro • Altavoces</span>
+          <strong>Ray-Ban Meta Gen 2</strong>
+          <span data-i18n="arch.node1Sub">Cámara POV • Micro • Altavoces</span>
         </div>
         <div class="arrow">⇄</div>
         <div class="node">
           <strong>Meta DAT SDK</strong>
-          <span>MWDATCore / MWDATCamera (o Mock Device)</span>
+          <span data-i18n="arch.node2Sub">MWDATCore / MWDATCamera (o Mock Device)</span>
         </div>
         <div class="arrow">⇄</div>
         <div class="node">
-          <strong>Bridge Nativo</strong>
-          <span>Audio PCM 16k/24k • JPEG 0.5–2 FPS • Barge-in</span>
+          <strong data-i18n="arch.node3Title">Bridge Nativo</strong>
+          <span data-i18n="arch.node3Sub">Audio PCM 16k/24k • JPEG 0.5–2 FPS • Barge-in</span>
         </div>
         <div class="arrow">⇄</div>
         <div class="node">
@@ -124,39 +143,39 @@
     </section>
 
     <section id="paridad" class="section container">
-      <h2>Paridad iOS &amp; Android</h2>
+      <h2 data-i18n="parity.title">Paridad iOS &amp; Android</h2>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Módulo</th>
+              <th data-i18n="parity.colModule">Módulo</th>
               <th>iOS (<code>ios/</code>)</th>
               <th>Android (<code>android/</code>)</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>Interfaz</td>
+              <td data-i18n="parity.rowUi">Interfaz</td>
               <td>SwiftUI</td>
               <td>Jetpack Compose (Material 3)</td>
             </tr>
             <tr>
-              <td>Gafas</td>
+              <td data-i18n="parity.rowGlasses">Gafas</td>
               <td><code>MWDATCore</code> + <code>MWDATCamera</code> (SPM)</td>
               <td><code>mwdat-core</code> + <code>mwdat-camera</code> (Maven)</td>
             </tr>
             <tr>
-              <td>WebSocket Live</td>
+              <td data-i18n="parity.rowWs">WebSocket Live</td>
               <td><code>URLSessionWebSocketTask</code></td>
               <td>OkHttp <code>WebSocket</code></td>
             </tr>
             <tr>
-              <td>Audio</td>
+              <td data-i18n="parity.rowAudio">Audio</td>
               <td><code>AVAudioEngine</code> + <code>AVAudioSession</code></td>
               <td><code>AudioRecord</code> / <code>AudioTrack</code> + <code>AudioManager</code></td>
             </tr>
             <tr>
-              <td>Seguridad API Key</td>
+              <td data-i18n="parity.rowSecurity">Seguridad API Key</td>
               <td>Keychain Services</td>
               <td><code>EncryptedSharedPreferences</code> / Keystore</td>
             </tr>
@@ -167,9 +186,9 @@
   </main>
 
   <footer class="footer container">
-    <p>SANTiaGO • Proyecto personal en <code>jreyes13.net/santiago/</code></p>
+    <p data-i18n-html="footer.text">SANTiaGO • Proyecto personal en <code>jreyes13.net/santiago/</code></p>
   </footer>
 
-  <script src="./app.js"></script>
+  <script src="./app.js?v=6"></script>
 </body>
 </html>

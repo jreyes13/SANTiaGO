@@ -1,6 +1,6 @@
 # SANTiaGO — Arquitectura del Sistema
 
-**SANTiaGO** es un monorepo con dos aplicaciones nativas gemelas (**iOS** en SwiftUI y **Android** en Kotlin/Jetpack Compose) que actúan como puente (*bridge*) entre las gafas **Ray-Ban Meta (Gen 3)** y **Google Gemini Live API**.
+**SANTiaGO** es un monorepo con dos aplicaciones nativas gemelas (**iOS** en SwiftUI y **Android** en Kotlin/Jetpack Compose) que actúan como puente (*bridge*) entre las gafas **Ray-Ban Meta (Gen 2)** y **Google Gemini Live API**.
 
 ---
 
@@ -10,7 +10,7 @@ Las gafas Ray-Ban Meta no permiten reemplazar el asistente nativo (*"Hey Meta"*)
 
 ```text
 ┌─────────────────────────┐
-│   Ray-Ban Meta Gen 3    │
+│   Ray-Ban Meta Gen 2    │
 │  (Cámara, Micro, Audio) │
 └────────────┬────────────┘
              │ Bluetooth (HFP/A2DP + Meta DAT)
