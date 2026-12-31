@@ -3,192 +3,129 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SANTiaGO — Ray-Ban Meta Gen 2 × Gemini Live Bridge</title>
-  <meta name="description" content="App puente nativa para iOS y Android que conecta las gafas Ray-Ban Meta Gen 2 con Google Gemini Live API, incluyendo traducción simultánea multi-idioma en tiempo real." />
+  <title>SANTiaGO: tus Ray-Ban Meta, con Gemini</title>
+  <meta name="description" content="SANTiaGO conecta las gafas Ray-Ban Meta con Gemini: pregunta por lo que ves, haz una foto y te la explica, y escucha traducciones al oído." />
+  <meta property="og:title" content="SANTiaGO" />
+  <meta property="og:description" content="Tus gafas Ray-Ban Meta, con Gemini: ve, escucha y traduce contigo." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://jreyes13.net/santiago/" />
+  <meta name="theme-color" content="#232B35" />
   <link rel="icon" type="image/svg+xml" href="./SANTiaGO_logo.svg" />
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
 </head>
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
       <a href="#top" class="brand">
-        <img src="./SANTiaGO_logo.svg" alt="SANTiaGO logo" class="brand-logo" width="32" height="32" />
+        <img src="./SANTiaGO_logo.svg" alt="" width="34" height="34" />
         <span><span class="c-sant">SANT</span><span class="c-ia">ia</span><span class="c-go">GO</span></span>
       </a>
-      <div class="topbar-right">
-        <nav class="nav">
-          <a href="#por-que" data-i18n="nav.why">Por qué</a>
-          <a href="#modos" data-i18n="nav.modes">Modos</a>
-          <a href="#interprete" data-i18n="nav.interpreter">Intérprete</a>
-          <a href="#arquitectura" data-i18n="nav.architecture">Arquitectura</a>
-          <a href="#paridad" data-i18n="nav.parity">iOS &amp; Android</a>
-        </nav>
-        <div class="lang-switch" role="group" aria-label="Language selector">
-          <button type="button" class="lang-btn active" data-lang="es">ES</button>
-          <button type="button" class="lang-btn" data-lang="en">EN</button>
-        </div>
+      <nav class="nav">
+        <a href="#que-hace" data-i18n="nav.what">Qué hace</a>
+        <a href="#como-funciona" data-i18n="nav.how">Cómo funciona</a>
+        <a href="#privacidad" data-i18n="nav.privacy">Privacidad</a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Idioma / Language">
+        <button type="button" class="lang-btn" data-lang="es">ES</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
       </div>
     </div>
   </header>
 
   <main id="top">
-    <section class="hero container">
-      <div class="hero-banner">
-        <img src="./SANTiaGO_logo.svg" alt="SANTiaGO logo" class="hero-logo" width="112" height="112" />
-        <div class="hero-brand-text">
-          <div class="hero-wordmark">
-            <span class="c-sant">SANT</span><span class="c-ia">ia</span><span class="c-go">GO</span>
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-text">
+          <h1 data-i18n="hero.title">Pregúntales a tus gafas qué estás viendo</h1>
+          <p class="lead" data-i18n="hero.lead">SANTiaGO conecta las Ray-Ban Meta con Gemini. Ve por la cámara de las gafas, te escucha y te contesta al oído.</p>
+          <a href="#que-hace" class="btn" data-i18n="hero.cta">Mira lo que hace</a>
+          <p class="status" data-i18n="hero.status">App para iPhone, en pruebas. Todavía no se puede descargar.</p>
+        </div>
+        <div class="hero-phones">
+          <img class="phone back" data-shot="photo" src="./img/photo-es.webp" width="720" height="1566" alt="" />
+          <img class="phone front" data-shot="live" data-i18n-alt="alt.live" src="./img/live-es.webp" width="720" height="1566" alt="Modo Vivo: la app muestra un puente de piedra y la respuesta de Gemini" />
+        </div>
+      </div>
+    </section>
+
+    <div id="que-hace">
+      <section class="feature gold">
+        <div class="container feature-inner">
+          <div class="feature-text">
+            <h2 data-i18n="live.title">Habla de lo que tienes delante</h2>
+            <p data-i18n="live.desc">En el modo Vivo, Gemini recibe lo que ven tus gafas mientras conversáis. Pregunta como le preguntarías a quien va a tu lado, e interrúmpele cuando quieras.</p>
+            <p class="ask" data-i18n="live.ask">«¿Qué edificio es ese?»</p>
           </div>
-          <p class="hero-tagline">Ray-Ban Meta Gen 2 × Gemini Live Bridge</p>
+          <div class="shot"><img class="phone" loading="lazy" data-shot="live" data-i18n-alt="alt.live" src="./img/live-es.webp" width="720" height="1566" alt="Modo Vivo: la app muestra un puente de piedra y la respuesta de Gemini" /></div>
         </div>
-      </div>
-      <div class="badge">Ray-Ban Meta Gen 2 • Meta DAT SDK • Gemini Live API</div>
-      <h1 data-i18n-html="hero.title">Tu puente nativo entre <span>Ray-Ban Meta</span> y <span>Google Gemini</span></h1>
-      <p class="lead" data-i18n-html="hero.lead">
-        Meta no permite sustituir <em>"Hey Meta"</em> de forma nativa. <strong>SANTiaGO</strong> es un monorepo con dos apps nativas gemelas (<strong>SwiftUI</strong> en iOS y <strong>Jetpack Compose</strong> en Android) que conectan la cámara y el audio de tus gafas directamente a <strong>Gemini Live</strong> en tiempo real.
-      </p>
-      <div class="hero-actions">
-        <a href="#modos" class="btn btn-primary" data-i18n="hero.ctaModes">Explorar los 4 modos</a>
-        <a href="#interprete" class="btn btn-ghost" data-i18n="hero.ctaInterpreter">Ver Intérprete Multi-idioma</a>
-      </div>
-      <div class="name-pillars">
-        <div class="pillar">
-          <span class="pillar-key c-sant">SANT</span>
-          <p data-i18n="pillars.sant">Como un santo o ángel de la guarda digital que está siempre contigo.</p>
-        </div>
-        <div class="pillar">
-          <span class="pillar-key c-ia">ia</span>
-          <p data-i18n="pillars.ia">Impulsado por Inteligencia Artificial multimodal (voz y visión).</p>
-        </div>
-        <div class="pillar">
-          <span class="pillar-key c-go">GO</span>
-          <p data-i18n-html="pillars.go">Pensado para funcionar <strong>ya</strong>, sin fricción y en tiempo real.</p>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="por-que" class="section container">
-      <h2 data-i18n="why.title">¿Por qué hace falta una app bridge?</h2>
-      <div class="grid-3">
-        <article class="card">
-          <h3 data-i18n="why.card1Title">Sin puente (Solo Bluetooth)</h3>
-          <p data-i18n-html="why.card1Desc">Las gafas funcionan como auriculares estándar: puedes hablar con Gemini en el móvil, pero <strong>pierdes la cámara POV</strong> de las gafas.</p>
-        </article>
-        <article class="card">
-          <h3 data-i18n="why.card2Title">Con Meta DAT SDK</h3>
-          <p data-i18n-html="why.card2Desc">Activando el <em>Developer Mode</em> en la app Meta AI, el toolkit oficial expone el stream de vídeo, captura de foto y audio hacia nuestra app.</p>
-        </article>
-        <article class="card">
-          <h3 data-i18n="why.card3Title">Dos apps 100% nativas</h3>
-          <p data-i18n-html="why.card3Desc">SwiftUI en iOS y Kotlin/Compose en Android garantizan control total sobre <code>AVAudioSession</code>, <code>ForegroundService</code> y baja latencia.</p>
-        </article>
-      </div>
-    </section>
-
-    <section id="modos" class="section container">
-      <h2 data-i18n="modes.title">4 Modos de Operación</h2>
-      <p class="section-sub" data-i18n="modes.sub">Selecciona un modo para ver cómo gestiona cámara, audio y prompts en ambas plataformas.</p>
-      <div class="mode-tabs" role="tablist">
-        <button class="tab active" data-mode="live" data-i18n="modes.tabLive">Live Multimodal</button>
-        <button class="tab" data-mode="photo" data-i18n="modes.tabPhoto">Foto + Pregunta</button>
-        <button class="tab" data-mode="audio" data-i18n="modes.tabAudio">Solo Audio</button>
-        <button class="tab" data-mode="interpreter" data-i18n="modes.tabInterpreter">Intérprete Multi-idioma</button>
-      </div>
-      <div id="mode-detail" class="card mode-panel"></div>
-    </section>
-
-    <section id="interprete" class="section container">
-      <div class="highlight-box">
-        <div class="badge" data-i18n="interpreter.badge">Caso Estrella • +70 idiomas vía Gemini Live</div>
-        <h2 data-i18n="interpreter.title">Intérprete Simultáneo Multi-idioma (🇨🇿 Checo, 🇪🇸 Español, 🇬🇧 Inglés…)</h2>
-        <p data-i18n-html="interpreter.desc">
-          Elige cualquier par de idiomas (<strong>Checo, Español, Inglés, Francés, Alemán, Italiano, Portugués, Polaco, Japonés</strong>) para conversaciones reales en tiempo real con tus gafas o AirPods:
-        </p>
-        <div class="grid-2">
-          <div class="subcard">
-            <h3 data-i18n="interpreter.card1Title">1. Oído Privado (Unidireccional)</h3>
-            <p data-i18n="interpreter.card1Desc">El micrófono capta el idioma del interlocutor y Gemini Live te susurra la traducción simultánea a tu idioma directamente en las gafas o AirPods, con subtítulos en vivo en la pantalla del móvil.</p>
+      <section class="feature blue flip">
+        <div class="container feature-inner">
+          <div class="feature-text">
+            <h2 data-i18n="photo.title">Haz una foto y pregunta</h2>
+            <p data-i18n="photo.desc">Una carta en checo, un cartel, un papel con letra pequeña. Gemini recibe solo las fotos que tú haces, te cuenta lo importante y responde a lo que quieras saber después.</p>
+            <p class="ask" data-i18n="photo.ask">«¿Qué puedo pedir que no lleve carne?»</p>
           </div>
-          <div class="subcard">
-            <h3 data-i18n="interpreter.card2Title">2. Conversación Bidireccional</h3>
-            <p data-i18n="interpreter.card2Desc">Lo que escuchas se traduce a tu idioma en tus auriculares/gafas; lo que dices sale traducido al idioma de tu interlocutor por el altavoz del móvil.</p>
+          <div class="shot"><img class="phone" loading="lazy" data-shot="photo" data-i18n-alt="alt.photo" src="./img/photo-es.webp" width="720" height="1566" alt="Modo Foto: un menú en checo y su explicación en español" /></div>
+        </div>
+      </section>
+
+      <section class="feature sage">
+        <div class="container feature-inner">
+          <div class="feature-text">
+            <h2 data-i18n="tr.title">Escucha la traducción al oído</h2>
+            <p data-i18n="tr.desc">La otra persona habla en su idioma y tú oyes el tuyo en las gafas, con subtítulos en el iPhone. También hay un modo para que la traducción vaya en los dos sentidos.</p>
+            <p class="langs" data-i18n="tr.langs">Checo, español, inglés, francés, alemán, italiano, portugués, polaco y japonés.</p>
           </div>
+          <div class="shot"><img class="phone" loading="lazy" data-shot="translate" data-i18n-alt="alt.tr" src="./img/translate-es.webp" width="720" height="1566" alt="Modo Traducir: una frase en checo y su traducción al español" /></div>
         </div>
+      </section>
+    </div>
+
+    <section class="plain container voice">
+      <h2 data-i18n="voice.title">Y si no hace falta la cámara, solo voz</h2>
+      <p data-i18n="voice.desc">El modo Voz deja la cámara apagada y te permite conversar con Gemini a través de las gafas. En todos los modos, tres indicadores te dicen de un vistazo si te ve, si te oye y si está hablando.</p>
+    </section>
+
+    <section id="como-funciona" class="how">
+      <div class="container">
+        <h2 data-i18n="how.title">De tus gafas a Gemini, pasando por tu iPhone</h2>
+        <ol class="steps">
+          <li><strong data-i18n="how.s1t">Las gafas ven y oyen</strong><span data-i18n="how.s1d">La cámara y el micrófono captan lo que tienes delante.</span></li>
+          <li><strong data-i18n="how.s2t">El iPhone hace de puente</strong><span data-i18n="how.s2d">SANTiaGO lo envía a Gemini solo mientras la sesión está en marcha.</span></li>
+          <li><strong data-i18n="how.s3t">Gemini te contesta</strong><span data-i18n="how.s3d">Oyes la respuesta en las gafas y la lees en la pantalla.</span></li>
+        </ol>
+        <h3 data-i18n="need.title">Qué necesitas</h3>
+        <ul class="needs">
+          <li data-i18n="need.1">Unas gafas Ray-Ban Meta compatibles</li>
+          <li data-i18n="need.2">Un iPhone con iOS 17.2 o posterior</li>
+          <li data-i18n="need.3">La app Meta AI con el modo de desarrollador activado</li>
+          <li data-i18n="need.4">Tu propia clave de Gemini, de Google AI Studio; Google puede cobrarte por su uso</li>
+        </ul>
+        <p class="note" data-i18n="need.android">La versión para Android está en desarrollo.</p>
       </div>
     </section>
 
-    <section id="arquitectura" class="section container">
-      <h2 data-i18n="arch.title">Arquitectura del Sistema</h2>
-      <div class="pipeline">
-        <div class="node">
-          <strong>Ray-Ban Meta Gen 2</strong>
-          <span data-i18n="arch.node1Sub">Cámara POV • Micro • Altavoces</span>
-        </div>
-        <div class="arrow">⇄</div>
-        <div class="node">
-          <strong>Meta DAT SDK</strong>
-          <span data-i18n="arch.node2Sub">MWDATCore / MWDATCamera (o Mock Device)</span>
-        </div>
-        <div class="arrow">⇄</div>
-        <div class="node">
-          <strong data-i18n="arch.node3Title">Bridge Nativo</strong>
-          <span data-i18n="arch.node3Sub">Audio PCM 16k/24k • JPEG 0.5–2 FPS • Barge-in</span>
-        </div>
-        <div class="arrow">⇄</div>
-        <div class="node">
-          <strong>Gemini Live API</strong>
-          <span>WebSocket BidiGenerateContent</span>
-        </div>
+    <section id="privacidad" class="plain container">
+      <h2 data-i18n="priv.title">Tu conversación va directa a Google, sin pasar por nosotros</h2>
+      <div class="facts">
+        <p data-i18n="priv.1">El audio y las imágenes van de tu iPhone a Gemini. SANTiaGO no tiene un servidor intermedio.</p>
+        <p data-i18n="priv.2">Tu clave de Gemini se guarda cifrada en el llavero del iPhone.</p>
+        <p data-i18n="priv.3">No hay publicidad, analítica ni rastreo.</p>
       </div>
-    </section>
-
-    <section id="paridad" class="section container">
-      <h2 data-i18n="parity.title">Paridad iOS &amp; Android</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th data-i18n="parity.colModule">Módulo</th>
-              <th>iOS (<code>ios/</code>)</th>
-              <th>Android (<code>android/</code>)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td data-i18n="parity.rowUi">Interfaz</td>
-              <td>SwiftUI</td>
-              <td>Jetpack Compose (Material 3)</td>
-            </tr>
-            <tr>
-              <td data-i18n="parity.rowGlasses">Gafas</td>
-              <td><code>MWDATCore</code> + <code>MWDATCamera</code> (SPM)</td>
-              <td><code>mwdat-core</code> + <code>mwdat-camera</code> (Maven)</td>
-            </tr>
-            <tr>
-              <td data-i18n="parity.rowWs">WebSocket Live</td>
-              <td><code>URLSessionWebSocketTask</code></td>
-              <td>OkHttp <code>WebSocket</code></td>
-            </tr>
-            <tr>
-              <td data-i18n="parity.rowAudio">Audio</td>
-              <td><code>AVAudioEngine</code> + <code>AVAudioSession</code></td>
-              <td><code>AudioRecord</code> / <code>AudioTrack</code> + <code>AudioManager</code></td>
-            </tr>
-            <tr>
-              <td data-i18n="parity.rowSecurity">Seguridad API Key</td>
-              <td>Keychain Services</td>
-              <td><code>EncryptedSharedPreferences</code> / Keystore</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <p class="note"><span data-i18n="priv.note">Pide permiso antes de grabar o traducir a otras personas. La IA puede equivocarse.</span> <a href="./privacy.html" data-i18n="priv.link">Política de privacidad</a></p>
     </section>
   </main>
 
-  <footer class="footer container">
-    <p data-i18n-html="footer.text">SANTiaGO • Proyecto personal en <code>jreyes13.net/santiago/</code></p>
+  <footer class="footer">
+    <div class="container">
+      <p class="motto" data-i18n="foot.motto">SANT, como un ángel de la guarda. ia, de inteligencia artificial. GO, para llevarla contigo.</p>
+      <p data-i18n="foot.shots">Las capturas son de la app real, con escenas dibujadas y conversaciones de ejemplo.</p>
+      <p data-i18n="foot.legal">Proyecto personal e independiente, sin relación con Meta, Ray-Ban ni Google. Sus marcas pertenecen a sus propietarios.</p>
+      <p><a href="./privacy.html" data-i18n="foot.privacy">Privacidad</a> · <a href="./terms.html" data-i18n="foot.terms">Condiciones</a> · <a href="mailto:jreyes13@jreyes13.net" data-i18n="foot.contact">Contacto</a></p>
+    </div>
   </footer>
-
-  <script src="./app.js?v=6"></script>
+  <script src="./app.js?v=7"></script>
 </body>
 </html>
