@@ -16,46 +16,75 @@ final class AudioEngine {
         interleaved: true
     )!
 
+    // El mezclador de AVAudioEngine trabaja en Float32; el PCM16 de Gemini se convierte al encolar.
     private let playbackFormat = AVAudioFormat(
-        commonFormat: .pcmFormatInt16,
+        commonFormat: .pcmFormatFloat32,
         sampleRate: 24_000,
         channels: 1,
-        interleaved: true
+        interleaved: false
     )!
+    private var configurationObserver: NSObjectProtocol?
 
     func start(routing: InterpreterRouting) throws {
         guard !isRunning else { return }
 
         let session = AVAudioSession.sharedInstance()
-        var options: AVAudioSession.CategoryOptions = [.allowBluetooth, .allowBluetoothA2DP]
+        var options: AVAudioSession.CategoryOptions = [.allowBluetoothHFP, .allowBluetoothA2DP]
         if routing == .bidirectional {
             options.insert(.defaultToSpeaker)
         }
         try session.setCategory(.playAndRecord, mode: .voiceChat, options: options)
         try session.setActive(true)
-
-        let inputNode = engine.inputNode
-        let hwFormat = inputNode.outputFormat(forBus: 0)
-        converter = AVAudioConverter(from: hwFormat, to: targetInputFormat)
+        // El micrófono de las gafas llega por HFP; sin esto iOS puede elegir el del iPhone.
+        if let glassesMic = session.availableInputs?.first(where: { $0.portType == .bluetoothHFP }) {
+            try session.setPreferredInput(glassesMic)
+        }
 
         if !engine.attachedNodes.contains(playerNode) {
             engine.attach(playerNode)
             engine.connect(playerNode, to: engine.mainMixerNode, format: playbackFormat)
         }
 
+        try startEngine()
+        isRunning = true
+
+        // Al entrar o salir la ruta HFP cambia el formato de entrada y el motor se detiene.
+        configurationObserver = NotificationCenter.default.addObserver(
+            forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
+        ) { [weak self] _ in
+            guard let self, self.isRunning else { return }
+            do {
+                try self.startEngine()
+            } catch {
+                print("AudioEngine restart error: \(error)")
+            }
+        }
+    }
+
+    private func startEngine() throws {
+        let inputNode = engine.inputNode
         inputNode.removeTap(onBus: 0)
+        let hwFormat = inputNode.outputFormat(forBus: 0)
+        guard hwFormat.sampleRate > 0, hwFormat.channelCount > 0 else {
+            throw NSError(domain: "SANTiaGO.AudioEngine", code: 1, userInfo: [
+                NSLocalizedDescriptionKey: "No microphone available"
+            ])
+        }
+        converter = AVAudioConverter(from: hwFormat, to: targetInputFormat)
         inputNode.installTap(onBus: 0, bufferSize: 1600, format: hwFormat) { [weak self] buffer, _ in
             self?.processInputBuffer(buffer)
         }
-
         engine.prepare()
         try engine.start()
         playerNode.play()
-        isRunning = true
     }
 
     func stop() {
         guard isRunning else { return }
+        if let configurationObserver {
+            NotificationCenter.default.removeObserver(configurationObserver)
+        }
+        configurationObserver = nil
         engine.inputNode.removeTap(onBus: 0)
         playerNode.stop()
         engine.stop()
@@ -68,12 +97,13 @@ final class AudioEngine {
         let frameCount = UInt32(pcm24kData.count / 2)
         guard frameCount > 0,
               let buffer = AVAudioPCMBuffer(pcmFormat: playbackFormat, frameCapacity: frameCount),
-              let channelData = buffer.int16ChannelData else { return }
+              let channelData = buffer.floatChannelData else { return }
 
         buffer.frameLength = frameCount
         pcm24kData.withUnsafeBytes { rawBuffer in
-            if let src = rawBuffer.baseAddress {
-                memcpy(channelData[0], src, pcm24kData.count)
+            for i in 0..<Int(frameCount) {
+                let sample = rawBuffer.loadUnaligned(fromByteOffset: i * 2, as: Int16.self)
+                channelData[0][i] = Float(Int16(littleEndian: sample)) / 32_768
             }
         }
         playerNode.scheduleBuffer(buffer)

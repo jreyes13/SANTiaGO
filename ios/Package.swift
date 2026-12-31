@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
     name: "SANTiaGO",
     platforms: [
-        .iOS(.v17)
+        .iOS("17.2")
     ],
     products: [
         .library(
@@ -13,12 +13,15 @@ let package = Package(
         )
     ],
     dependencies: [
-        // Meta Wearables Device Access Toolkit (activar al compilar en Xcode con acceso al repo de Meta):
-        // .package(url: "https://github.com/meta/meta-wearables-dat-ios", from: "1.0.0")
+        .package(url: "https://github.com/meta/meta-wearables-dat-ios", from: "1.0.0")
     ],
     targets: [
         .target(
             name: "SANTiaGOCore",
+            dependencies: [
+                .product(name: "MWDATCore", package: "meta-wearables-dat-ios"),
+                .product(name: "MWDATCamera", package: "meta-wearables-dat-ios")
+            ],
             path: "SANTiaGO/Core"
         )
     ]

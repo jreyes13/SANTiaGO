@@ -8,6 +8,7 @@ enum GlassesConnectionState: Equatable {
     case error(String)
 }
 
+@MainActor
 protocol WearablesProvider: AnyObject {
     var connectionState: GlassesConnectionState { get }
     var connectionStatePublisher: AnyPublisher<GlassesConnectionState, Never> { get }
@@ -20,6 +21,7 @@ protocol WearablesProvider: AnyObject {
     func captureHighResPhoto() async -> Data?
 }
 
+@MainActor
 final class MockWearablesProvider: WearablesProvider {
     private let stateSubject = CurrentValueSubject<GlassesConnectionState, Never>(.disconnected)
     private let frameSubject = PassthroughSubject<Data, Never>()
@@ -36,7 +38,7 @@ final class MockWearablesProvider: WearablesProvider {
     func connect() async {
         stateSubject.send(.connecting)
         try? await Task.sleep(nanoseconds: 500_000_000)
-        stateSubject.send(.connected(deviceName: "Ray-Ban Meta Gen 3 (Mock)", batteryPercent: 88))
+        stateSubject.send(.connected(deviceName: "Ray-Ban Meta Gen 2 (Mock)", batteryPercent: 88))
     }
 
     func disconnect() async {

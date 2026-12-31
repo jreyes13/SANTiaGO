@@ -32,7 +32,8 @@ final class GeminiLiveClient: NSObject, ObservableObject {
     private var isSetupComplete = false
 
     func connect(apiKey: String, settings: BridgeSettings, profile: PromptProfile) {
-        guard !apiKey.isEmpty else {
+        let cleanKey = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanKey.isEmpty else {
             state = .error("Falta la API Key de Google AI Studio")
             return
         }
@@ -40,7 +41,7 @@ final class GeminiLiveClient: NSObject, ObservableObject {
         state = .connecting
         isSetupComplete = false
 
-        let urlString = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=\(apiKey)"
+        let urlString = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=\(cleanKey)"
         guard let url = URL(string: urlString) else {
             state = .error("URL de WebSocket inválida")
             return
@@ -62,23 +63,20 @@ final class GeminiLiveClient: NSObject, ObservableObject {
         urlSession?.invalidateAndCancel()
         urlSession = nil
         isSetupComplete = false
-        DispatchQueue.main.async {
-            self.state = .idle
-        }
+        // Síncrono: si se aplaza, connect() vería su `.connecting` pisado por este `.idle`.
+        state = .idle
     }
 
     func sendAudioChunk(_ pcm16kData: Data) {
-        sendMediaChunk(mimeType: "audio/pcm;rate=16000", data: pcm16kData)
+        sendRealtimeInput(field: "audio", mimeType: "audio/pcm;rate=16000", data: pcm16kData)
     }
 
     func sendVideoFrame(_ jpegData: Data) {
-        sendMediaChunk(mimeType: "image/jpeg", data: jpegData)
+        sendRealtimeInput(field: "video", mimeType: "image/jpeg", data: jpegData)
     }
 
     private func sendSetup(settings: BridgeSettings, profile: PromptProfile) {
-        let prompt = settings.customSystemPrompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            ? profile.systemPrompt
-            : settings.customSystemPrompt
+        let prompt = profile.systemPrompt(settings: settings)
 
         let payload: [String: Any] = [
             "setup": [
@@ -97,21 +95,21 @@ final class GeminiLiveClient: NSObject, ObservableObject {
                     "parts": [["text": prompt]]
                 ],
                 "inputAudioTranscription": [:],
-                "outputAudioTranscription": [:]
+                "outputAudioTranscription": [:],
+                // Sin compresión, las sesiones con vídeo se cortan a los 2 minutos.
+                "contextWindowCompression": ["slidingWindow": [:]]
             ]
         ]
         sendJSON(payload)
     }
 
-    private func sendMediaChunk(mimeType: String, data: Data) {
+    private func sendRealtimeInput(field: String, mimeType: String, data: Data) {
         guard isSetupComplete else { return }
         let payload: [String: Any] = [
             "realtimeInput": [
-                "mediaChunks": [
-                    [
-                        "mimeType": mimeType,
-                        "data": data.base64EncodedString()
-                    ]
+                field: [
+                    "mimeType": mimeType,
+                    "data": data.base64EncodedString()
                 ]
             ]
         ]
@@ -121,18 +119,21 @@ final class GeminiLiveClient: NSObject, ObservableObject {
     private func sendJSON(_ object: [String: Any]) {
         guard let jsonData = try? JSONSerialization.data(withJSONObject: object),
               let jsonText = String(data: jsonData, encoding: .utf8) else { return }
-        webSocketTask?.send(.string(jsonText)) { [weak self] error in
-            if let error {
+        guard let task = webSocketTask else { return }
+        task.send(.string(jsonText)) { [weak self] error in
+            if let error, let self, task === self.webSocketTask {
                 DispatchQueue.main.async {
-                    self?.state = .error(error.localizedDescription)
+                    self.state = .error(error.localizedDescription)
                 }
             }
         }
     }
 
     private func listenForMessages() {
-        webSocketTask?.receive { [weak self] result in
-            guard let self else { return }
+        guard let task = webSocketTask else { return }
+        task.receive { [weak self] result in
+            // Ignora los callbacks de un socket que ya se cerró o se sustituyó.
+            guard let self, task === self.webSocketTask else { return }
             switch result {
             case .success(let message):
                 if case .string(let text) = message {
@@ -153,6 +154,14 @@ final class GeminiLiveClient: NSObject, ObservableObject {
     private func handleServerMessage(_ text: String) {
         guard let data = text.data(using: .utf8),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return
+        }
+
+        if let errorObj = json["error"] as? [String: Any] {
+            let msg = errorObj["message"] as? String ?? "Error de Gemini Live API"
+            DispatchQueue.main.async {
+                self.state = .error(msg)
+            }
             return
         }
 
@@ -201,8 +210,13 @@ final class GeminiLiveClient: NSObject, ObservableObject {
 
 extension GeminiLiveClient: URLSessionWebSocketDelegate {
     func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask, didCloseWith closeCode: URLSessionWebSocketTask.CloseCode, reason: Data?) {
+        let reasonText = reason.flatMap { String(data: $0, encoding: .utf8) } ?? ""
         DispatchQueue.main.async {
-            if self.state != .idle {
+            guard webSocketTask === self.webSocketTask else { return }
+            if closeCode != .normalClosure && closeCode != .goingAway {
+                let detail = reasonText.isEmpty ? "Código \(closeCode.rawValue)" : reasonText
+                self.state = .error("Conexión cerrada: \(detail)")
+            } else if self.state != .idle {
                 self.state = .idle
             }
         }

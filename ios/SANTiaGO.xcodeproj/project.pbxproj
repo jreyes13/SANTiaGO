@@ -1,0 +1,382 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000010000000000000001 /* SANTiaGOApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000001 /* SANTiaGOApp.swift */; };
+		A10000020000000000000002 /* AudioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000020000000000000002 /* AudioEngine.swift */; };
+		A10000030000000000000003 /* GeminiLiveClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000030000000000000003 /* GeminiLiveClient.swift */; };
+		A10000040000000000000004 /* BridgeConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000040000000000000004 /* BridgeConfig.swift */; };
+		A10000050000000000000005 /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000050000000000000005 /* KeychainHelper.swift */; };
+		A10000060000000000000006 /* WearablesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000060000000000000006 /* WearablesProvider.swift */; };
+		A10000070000000000000007 /* BrandTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000070000000000000007 /* BrandTheme.swift */; };
+		A10000080000000000000008 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000080000000000000008 /* ContentView.swift */; };
+		A10000090000000000000009 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000090000000000000009 /* SettingsView.swift */; };
+		A10000100000000000000010 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B10000110000000000000011 /* Assets.xcassets */; };
+		A10000110000000000000011 /* MetaDatWearablesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000120000000000000012 /* MetaDatWearablesProvider.swift */; };
+		A10000120000000000000012 /* MWDATCore in Frameworks */ = {isa = PBXBuildFile; productRef = G10000010000000000000001 /* MWDATCore */; };
+		A10000130000000000000013 /* MWDATCamera in Frameworks */ = {isa = PBXBuildFile; productRef = G10000020000000000000002 /* MWDATCamera */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		B10000000000000000000000 /* SANTiaGO.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SANTiaGO.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B10000010000000000000001 /* SANTiaGOApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SANTiaGOApp.swift; sourceTree = "<group>"; };
+		B10000020000000000000002 /* AudioEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioEngine.swift; sourceTree = "<group>"; };
+		B10000030000000000000003 /* GeminiLiveClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiLiveClient.swift; sourceTree = "<group>"; };
+		B10000040000000000000004 /* BridgeConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeConfig.swift; sourceTree = "<group>"; };
+		B10000050000000000000005 /* KeychainHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainHelper.swift; sourceTree = "<group>"; };
+		B10000060000000000000006 /* WearablesProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WearablesProvider.swift; sourceTree = "<group>"; };
+		B10000070000000000000007 /* BrandTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandTheme.swift; sourceTree = "<group>"; };
+		B10000080000000000000008 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		B10000090000000000000009 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		B10000100000000000000010 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B10000110000000000000011 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B10000120000000000000012 /* MetaDatWearablesProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetaDatWearablesProvider.swift; sourceTree = "<group>"; };
+		B10000130000000000000013 /* Secrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.xcconfig; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F10000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000120000000000000012 /* MWDATCore in Frameworks */,
+				A10000130000000000000013 /* MWDATCamera in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		C10000000000000000000000 = {
+			isa = PBXGroup;
+			children = (
+				B10000130000000000000013 /* Secrets.xcconfig */,
+				C10000010000000000000001 /* SANTiaGO */,
+				C10000020000000000000002 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C10000010000000000000001 /* SANTiaGO */ = {
+			isa = PBXGroup;
+			children = (
+				B10000100000000000000010 /* Info.plist */,
+				B10000110000000000000011 /* Assets.xcassets */,
+				C10000030000000000000003 /* App */,
+				C10000040000000000000004 /* Core */,
+				C10000050000000000000005 /* UI */,
+			);
+			path = SANTiaGO;
+			sourceTree = "<group>";
+		};
+		C10000020000000000000002 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000000 /* SANTiaGO.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C10000030000000000000003 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				B10000010000000000000001 /* SANTiaGOApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		C10000040000000000000004 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				C10000060000000000000006 /* Audio */,
+				C10000070000000000000007 /* Gemini */,
+				C10000080000000000000008 /* Models */,
+				C10000090000000000000009 /* Storage */,
+				C10000100000000000000010 /* Wearables */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		C10000050000000000000005 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				B10000070000000000000007 /* BrandTheme.swift */,
+				B10000080000000000000008 /* ContentView.swift */,
+				B10000090000000000000009 /* SettingsView.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		C10000060000000000000006 /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				B10000020000000000000002 /* AudioEngine.swift */,
+			);
+			path = Audio;
+			sourceTree = "<group>";
+		};
+		C10000070000000000000007 /* Gemini */ = {
+			isa = PBXGroup;
+			children = (
+				B10000030000000000000003 /* GeminiLiveClient.swift */,
+			);
+			path = Gemini;
+			sourceTree = "<group>";
+		};
+		C10000080000000000000008 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				B10000040000000000000004 /* BridgeConfig.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		C10000090000000000000009 /* Storage */ = {
+			isa = PBXGroup;
+			children = (
+				B10000050000000000000005 /* KeychainHelper.swift */,
+			);
+			path = Storage;
+			sourceTree = "<group>";
+		};
+		C10000100000000000000010 /* Wearables */ = {
+			isa = PBXGroup;
+			children = (
+				B10000060000000000000006 /* WearablesProvider.swift */,
+				B10000120000000000000012 /* MetaDatWearablesProvider.swift */,
+			);
+			path = Wearables;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D10000010000000000000001 /* SANTiaGO */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E10000020000000000000002 /* Build configuration list for PBXNativeTarget "SANTiaGO" */;
+			buildPhases = (
+				D20000010000000000000001 /* Sources */,
+				F10000010000000000000001 /* Frameworks */,
+				R10000010000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SANTiaGO;
+			packageProductDependencies = (
+				G10000010000000000000001 /* MWDATCore */,
+				G10000020000000000000002 /* MWDATCamera */,
+			);
+			productName = SANTiaGO;
+			productReference = B10000000000000000000000 /* SANTiaGO.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		P10000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = E10000010000000000000001 /* Build configuration list for PBXProject "SANTiaGO" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = es;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				es,
+				en,
+				Base,
+			);
+			mainGroup = C10000000000000000000000;
+			packageReferences = (
+				G20000010000000000000001 /* XCRemoteSwiftPackageReference "meta-wearables-dat-ios" */,
+			);
+			productRefGroup = C10000020000000000000002 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D10000010000000000000001 /* SANTiaGO */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		R10000010000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000100000000000000010 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D20000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000010000000000000001 /* SANTiaGOApp.swift in Sources */,
+				A10000020000000000000002 /* AudioEngine.swift in Sources */,
+				A10000030000000000000003 /* GeminiLiveClient.swift in Sources */,
+				A10000040000000000000004 /* BridgeConfig.swift in Sources */,
+				A10000050000000000000005 /* KeychainHelper.swift in Sources */,
+				A10000060000000000000006 /* WearablesProvider.swift in Sources */,
+				A10000070000000000000007 /* BrandTheme.swift in Sources */,
+				A10000080000000000000008 /* ContentView.swift in Sources */,
+				A10000090000000000000009 /* SettingsView.swift in Sources */,
+				A10000110000000000000011 /* MetaDatWearablesProvider.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		E20000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		E20000020000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		E20000030000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B10000130000000000000013 /* Secrets.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = SANTiaGO/SANTiaGO.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = LT5ANEE9LF;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SANTiaGO/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				META_APP_ID = 0;
+				META_CLIENT_TOKEN = 0;
+				PRODUCT_BUNDLE_IDENTIFIER = net.jreyes13.santiago;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		E20000040000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B10000130000000000000013 /* Secrets.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = SANTiaGO/SANTiaGO.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SANTiaGO/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = net.jreyes13.santiago;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		E10000010000000000000001 /* Build configuration list for PBXProject "SANTiaGO" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E20000010000000000000001 /* Debug */,
+				E20000020000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E10000020000000000000002 /* Build configuration list for PBXNativeTarget "SANTiaGO" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E20000030000000000000003 /* Debug */,
+				E20000040000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		G20000010000000000000001 /* XCRemoteSwiftPackageReference "meta-wearables-dat-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/meta/meta-wearables-dat-ios";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		G10000010000000000000001 /* MWDATCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = G20000010000000000000001 /* XCRemoteSwiftPackageReference "meta-wearables-dat-ios" */;
+			productName = MWDATCore;
+		};
+		G10000020000000000000002 /* MWDATCamera */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = G20000010000000000000001 /* XCRemoteSwiftPackageReference "meta-wearables-dat-ios" */;
+			productName = MWDATCamera;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = P10000010000000000000001 /* Project object */;
+}

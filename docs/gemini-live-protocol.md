@@ -40,7 +40,8 @@ Nada más abrir el WebSocket, el cliente envía **un único mensaje JSON** `setu
       ]
     },
     "inputAudioTranscription": {},
-    "outputAudioTranscription": {}
+    "outputAudioTranscription": {},
+    "contextWindowCompression": { "slidingWindow": {} }
   }
 }
 ```
@@ -58,12 +59,10 @@ Nada más abrir el WebSocket, el cliente envía **un único mensaje JSON** `setu
   ```json
   {
     "realtimeInput": {
-      "mediaChunks": [
-        {
-          "mimeType": "audio/pcm;rate=16000",
-          "data": "<BASE64_PCM_16KHZ>"
-        }
-      ]
+      "audio": {
+        "mimeType": "audio/pcm;rate=16000",
+        "data": "<BASE64_PCM_16KHZ>"
+      }
     }
   }
   ```
@@ -75,12 +74,10 @@ Nada más abrir el WebSocket, el cliente envía **un único mensaje JSON** `setu
   ```json
   {
     "realtimeInput": {
-      "mediaChunks": [
-        {
-          "mimeType": "image/jpeg",
-          "data": "<BASE64_JPEG>"
-        }
-      ]
+      "video": {
+        "mimeType": "image/jpeg",
+        "data": "<BASE64_JPEG>"
+      }
     }
   }
   ```

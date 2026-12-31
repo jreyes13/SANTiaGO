@@ -6,7 +6,8 @@ enum KeychainHelper {
     private static let apiKeyAccount = "gemini_api_key"
 
     static func saveAPIKey(_ key: String) {
-        let data = Data(key.utf8)
+        let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        let data = Data(trimmed.utf8)
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,

@@ -20,6 +20,7 @@ captures/
 
 # Secrets & Environment
 .env
+Secrets.xcconfig
 *.pem
 *.p12
 google-services.json
