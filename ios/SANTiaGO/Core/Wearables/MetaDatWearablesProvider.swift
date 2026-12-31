@@ -43,7 +43,9 @@ final class MetaDatWearablesProvider: WearablesProvider {
     private var sessionTasks: [Task<Void, Never>] = []
     private var lastSessionError: DeviceSessionError?
     private var camera: Camera?
-    private var streamFailed = false
+    private let cameraSubject = CurrentValueSubject<GlassesCameraState, Never>(.off)
+    private var cameraWatchdog: Task<Void, Never>?
+    private var lastFrameAt: Date?
     private var cameraTokens = ListenerTokenBag()
     private var pendingPhotoContinuation: CheckedContinuation<Data?, Never>?
 
@@ -53,6 +55,10 @@ final class MetaDatWearablesProvider: WearablesProvider {
     }
     var videoFramePublisher: AnyPublisher<Data, Never> {
         frameSubject.eraseToAnyPublisher()
+    }
+
+    var cameraStatePublisher: AnyPublisher<GlassesCameraState, Never> {
+        cameraSubject.removeDuplicates().eraseToAnyPublisher()
     }
 
     // MARK: - Configuración y callbacks de Meta AI
@@ -259,11 +265,12 @@ final class MetaDatWearablesProvider: WearablesProvider {
     func startVideoStream(fps: Double) async {
         guard let session = deviceSession else { return }
         await stopVideoStream()
+        cameraSubject.send(.waiting)
 
         do {
             let config = StreamConfiguration(videoCodec: .raw, resolution: .low, frameRate: 24)
             guard let camera = try session.addCamera(config: config) else {
-                stateSubject.send(.error("The glasses session is not ready for the camera."))
+                cameraSubject.send(.failed("The glasses session is not ready for the camera."))
                 return
             }
             self.camera = camera
@@ -273,7 +280,7 @@ final class MetaDatWearablesProvider: WearablesProvider {
             stream.videoFramePublisher.listen { [weak self] frame in
                 guard throttle.shouldEmit(),
                       let jpeg = frame.makeUIImage()?.jpegData(compressionQuality: 0.7) else { return }
-                Task { @MainActor in self?.frameSubject.send(jpeg) }
+                Task { @MainActor in self?.frameArrived(jpeg, from: camera) }
             }.store(in: cameraTokens)
 
             stream.photoDataPublisher.listen { [weak self] photo in
@@ -284,34 +291,67 @@ final class MetaDatWearablesProvider: WearablesProvider {
                 log.info("Stream state: \(String(describing: state), privacy: .public)")
             }.store(in: cameraTokens)
 
-            streamFailed = false
             stream.errorPublisher.listen { [weak self] error in
                 log.error("Stream error: \(error.description, privacy: .public)")
                 Task { @MainActor in
+                    guard let self, self.camera === camera else { return }
                     if error == .photoCaptureFailed {
-                        self?.finishPhoto(nil)
+                        self.finishPhoto(nil)
                     } else {
-                        self?.streamFailed = true
-                        self?.stateSubject.send(.error(error.localizedDescription))
+                        // Si después llega otra imagen, frameArrived vuelve a `live`.
+                        self.cameraSubject.send(.failed(error.localizedDescription))
                     }
                 }
             }.store(in: cameraTokens)
 
             stream.start()
-            _ = await poll(seconds: 30) { self.streamFailed || self.camera !== camera || stream.state == .streaming }
-            if !streamFailed, stream.state != .streaming, self.camera === camera {
-                stateSubject.send(.error("The camera stream did not start. Accept the glasses' Wi-Fi network and Local Network access."))
+            startCameraWatchdog(for: camera)
+            _ = await poll(seconds: 30) {
+                if self.camera !== camera { return true }
+                switch self.cameraSubject.value {
+                case .live, .failed: return true
+                case .off, .waiting: return false
+                }
+            }
+            if self.camera === camera, cameraSubject.value == .waiting {
+                cameraSubject.send(.failed("No image from the glasses. Accept their Wi-Fi network and Local Network access."))
             }
         } catch {
             log.error("addCamera failed: \(error.localizedDescription, privacy: .public)")
-            stateSubject.send(.error(error.localizedDescription))
+            cameraSubject.send(.failed(error.localizedDescription))
+        }
+    }
+
+    /// Las imágenes que llegan son la prueba de que la cámara funciona, diga lo que diga el último error.
+    private func frameArrived(_ jpeg: Data, from source: Camera) {
+        guard camera === source else { return }
+        lastFrameAt = Date()
+        cameraSubject.send(.live)
+        frameSubject.send(jpeg)
+    }
+
+    /// Deja de indicar "viendo" si las imágenes se detienen (pausa en la patilla, mala señal...).
+    private func startCameraWatchdog(for camera: Camera) {
+        cameraWatchdog = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                guard let self, !Task.isCancelled, self.camera === camera else { return }
+                if self.cameraSubject.value == .live,
+                   let lastFrameAt = self.lastFrameAt, Date().timeIntervalSince(lastFrameAt) > 5 {
+                    self.cameraSubject.send(.waiting)
+                }
+            }
         }
     }
 
     func stopVideoStream() async {
         finishPhoto(nil)
+        cameraWatchdog?.cancel()
+        cameraWatchdog = nil
+        lastFrameAt = nil
         cameraTokens.clear()
         cameraTokens = ListenerTokenBag()
+        cameraSubject.send(.off)
         guard let camera else { return }
         self.camera = nil
         camera.stop()
@@ -354,6 +394,7 @@ final class MetaDatWearablesProvider: WearablesProvider {
 
     var connectionState: GlassesConnectionState { stateSubject.value }
     var connectionStatePublisher: AnyPublisher<GlassesConnectionState, Never> { stateSubject.eraseToAnyPublisher() }
+    var cameraStatePublisher: AnyPublisher<GlassesCameraState, Never> { Just(.off).eraseToAnyPublisher() }
     var videoFramePublisher: AnyPublisher<Data, Never> { frameSubject.eraseToAnyPublisher() }
 
     func connect() async {

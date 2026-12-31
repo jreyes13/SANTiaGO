@@ -6,7 +6,11 @@ struct ContentView: View {
     @State private var selectedProfile: PromptProfile = .assistant
     @State private var settings = BridgeSettings.load()
     @State private var glassesState: GlassesConnectionState = .disconnected
+    @State private var cameraState: GlassesCameraState = .off
+    @State private var lastFrame: UIImage?
+    @State private var audioProblem: String?
     @State private var showSettings = false
+    @State private var showConversation = false
 
     @State private var isStarting = false
 
@@ -24,18 +28,34 @@ struct ContentView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 16) {
-                glassesStatusCard
-                geminiStatusBanner
-                modePickerCard
-                transcriptBox
-                Spacer()
-                actionBar
+            VStack(spacing: 18) {
+                StageView(
+                    frame: lastFrame,
+                    seeing: seeing,
+                    glasses: glassesState,
+                    captions: Array(geminiClient.transcripts.suffix(2)),
+                    problem: problem,
+                    isEs: isEs,
+                    onGlassesTap: toggleGlasses,
+                    onCaptionsTap: { showConversation = true }
+                )
+                SignalRow(meter: audioEngine.meter, seeing: seeing, gemini: geminiClient.state, isEs: isEs)
+                ModeBar(mode: $selectedMode, lang: lang)
+                    .disabled(isRunning || isStarting)
+                    .opacity(isRunning || isStarting ? 0.5 : 1)
+                if selectedMode == .interpreter {
+                    interpreterControls
+                }
+                MainButton(isRunning: isRunning, isBusy: isStarting, isEs: isEs, action: toggleSession)
             }
-            .padding()
+            .padding(.horizontal)
+            .padding(.bottom, 8)
             .background(BrandTheme.surfaceDark.ignoresSafeArea())
             .preferredColorScheme(.dark)
-            .navigationTitle("SANTiaGO")
+            .navigationBarTitleDisplayMode(.inline)
+            .onChange(of: selectedMode) { _, newMode in
+                selectedProfile = newMode.defaultProfile
+            }
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     HStack(spacing: 0) {
@@ -51,10 +71,21 @@ struct ContentView: View {
                     } label: {
                         Image(systemName: "gearshape.fill")
                     }
+                    .accessibilityLabel(isEs ? "Ajustes" : "Settings")
                 }
             }
             .sheet(isPresented: $showSettings) {
                 SettingsView(settings: $settings)
+            }
+            .sheet(isPresented: $showConversation) { conversation }
+            .onReceive(mockProvider.cameraStatePublisher) { state in
+                if settings.useMockGlasses { cameraChanged(state) }
+            }
+            .onReceive(metaDatProvider.cameraStatePublisher) { state in
+                if !settings.useMockGlasses { cameraChanged(state) }
+            }
+            .onReceive(mockProvider.videoFramePublisher) { jpegData in
+                if settings.useMockGlasses { frameArrived(jpegData) }
             }
             .onReceive(mockProvider.connectionStatePublisher) { state in
                 if settings.useMockGlasses { glassesState = state }
@@ -63,201 +94,15 @@ struct ContentView: View {
                 if !settings.useMockGlasses { glassesState = state }
             }
             .onReceive(metaDatProvider.videoFramePublisher) { jpegData in
-                if !settings.useMockGlasses && geminiClient.state == .active {
-                    geminiClient.sendVideoFrame(jpegData)
-                }
+                if !settings.useMockGlasses { frameArrived(jpegData) }
             }
         }
     }
 
-    private var geminiStatusBanner: some View {
-        HStack(spacing: 8) {
-            Circle()
-                .fill(geminiStatusColor)
-                .frame(width: 10, height: 10)
-            Text(geminiStatusText)
-                .font(.caption.weight(.medium))
-                .foregroundStyle(geminiClient.state == .idle ? .secondary : .primary)
-                .lineLimit(2)
-            Spacer()
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
-    }
+    // MARK: - Estado
 
-    private var geminiStatusColor: Color {
-        switch geminiClient.state {
-        case .idle: return .gray
-        case .connecting: return BrandTheme.santGold
-        case .active: return BrandTheme.goSageGreen
-        case .error: return .red
-        }
-    }
-
-    private var geminiStatusText: String {
-        switch geminiClient.state {
-        case .idle: return isEs ? "Gemini Live: en espera" : "Gemini Live: idle"
-        case .connecting: return isEs ? "Conectando con Gemini Live..." : "Connecting to Gemini Live..."
-        case .active: return isEs ? "Gemini Live ACTIVO • Escuchando..." : "Gemini Live ACTIVE • Listening..."
-        case .error(let msg): return "Error: \(msg)"
-        }
-    }
-
-    private var glassesStatusCard: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Ray-Ban Meta Gen 2")
-                    .font(.headline)
-                Text(statusDescription)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-            Button(isGlassesConnected ? (isEs ? "Desconectar" : "Disconnect") : (isEs ? "Conectar" : "Connect")) {
-                Task {
-                    if isGlassesConnected {
-                        await activeProvider.disconnect()
-                    } else {
-                        await activeProvider.connect()
-                    }
-                }
-            }
-            .buttonStyle(.borderedProminent)
-        }
-        .padding()
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
-    }
-
-    private var modePickerCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(isEs ? "Modo del Bridge" : "Bridge Mode")
-                .font(.subheadline.weight(.semibold))
-            Picker(isEs ? "Modo" : "Mode", selection: $selectedMode) {
-                ForEach(BridgeMode.allCases) { mode in
-                    Text(mode.title(in: lang)).tag(mode)
-                }
-            }
-            .pickerStyle(.menu)
-            .onChange(of: selectedMode) { _, newMode in
-                selectedProfile = newMode.defaultProfile
-            }
-
-            Text(selectedMode.subtitle(in: lang))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-
-            if selectedMode == .interpreter {
-                HStack {
-                    Picker(isEs ? "Interlocutor" : "Speaker", selection: $settings.sourceLanguage) {
-                        ForEach(SupportedLanguage.allCases) { item in
-                            Text(item.label(in: lang)).tag(item)
-                        }
-                    }
-                    Image(systemName: "arrow.right")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Picker(isEs ? "Mi idioma" : "My language", selection: $settings.targetLanguage) {
-                        ForEach(SupportedLanguage.allCases) { item in
-                            Text(item.label(in: lang)).tag(item)
-                        }
-                    }
-                }
-                .padding(.top, 4)
-
-                Picker(isEs ? "Audio Intérprete" : "Interpreter Audio", selection: $settings.interpreterRouting) {
-                    ForEach(InterpreterRouting.allCases) { route in
-                        Text(route.title(in: lang)).tag(route)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .padding(.top, 4)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
-    }
-
-    private var transcriptBox: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(isEs ? "Transcripción en Vivo" : "Live Transcript")
-                .font(.subheadline.weight(.semibold))
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 8) {
-                    if geminiClient.transcripts.isEmpty {
-                        Text(isEs
-                             ? "Inicia una sesión Gemini Live para ver la transcripción o traducción aquí."
-                             : "Start a Gemini Live session to see live transcripts or translations here.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    } else {
-                        ForEach(geminiClient.transcripts) { entry in
-                            HStack(alignment: .top) {
-                                Text("\(entry.speaker.rawValue):")
-                                    .font(.caption.bold())
-                                Text(entry.text)
-                                    .font(.caption)
-                            }
-                        }
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .frame(maxHeight: 220)
-        }
-        .padding()
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
-    }
-
-    private var actionBar: some View {
-        Button {
-            if geminiClient.state == .active || geminiClient.state == .connecting {
-                audioEngine.stop()
-                Task { await activeProvider.stopVideoStream() }
-                geminiClient.disconnect()
-            } else {
-                let apiKey = KeychainHelper.loadAPIKey()
-                audioEngine.onAudioInput = { pcmData in
-                    geminiClient.sendAudioChunk(pcmData)
-                }
-                geminiClient.onAudioOutput = { pcmData in
-                    audioEngine.enqueueOutputAudio(pcmData)
-                }
-                geminiClient.onInterrupted = {
-                    audioEngine.interrupt()
-                }
-                isStarting = true
-                Task {
-                    defer { isStarting = false }
-                    // Primero la cámara: el iPhone cambia a la Wi-Fi de las gafas y ese cambio
-                    // cortaría un WebSocket ya abierto.
-                    if selectedMode == .liveMultimodal && isGlassesConnected {
-                        await activeProvider.startVideoStream(fps: settings.videoFPS)
-                    }
-                    do {
-                        try audioEngine.start(routing: settings.interpreterRouting)
-                        geminiClient.connect(apiKey: apiKey, settings: settings, profile: selectedProfile)
-                    } catch {
-                        await activeProvider.stopVideoStream()
-                        print("AudioEngine error: \(error)")
-                    }
-                }
-            }
-        } label: {
-            Label(
-                geminiClient.state == .active
-                    ? (isEs ? "Detener Gemini Live" : "Stop Gemini Live")
-                    : (isEs ? "Iniciar Gemini Live" : "Start Gemini Live"),
-                systemImage: geminiClient.state == .active ? "stop.circle.fill" : "waveform.circle.fill"
-            )
-            .font(.headline)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
-        }
-        .buttonStyle(.borderedProminent)
-        .tint(geminiClient.state == .active ? .red : BrandTheme.iaSlateBlue)
-        .disabled(isStarting)
+    private var isRunning: Bool {
+        geminiClient.state == .active || geminiClient.state == .connecting
     }
 
     private var isGlassesConnected: Bool {
@@ -265,19 +110,138 @@ struct ContentView: View {
         return false
     }
 
-    private var statusDescription: String {
-        switch glassesState {
-        case .disconnected:
-            return isEs
-                ? "Desconectadas (Modo Mock: \(settings.useMockGlasses ? "ON" : "OFF"))"
-                : "Disconnected (Mock Mode: \(settings.useMockGlasses ? "ON" : "OFF"))"
-        case .connecting:
-            return isEs ? "Conectando con Meta DAT..." : "Connecting to Meta DAT..."
-        case .connected(let name, let battery):
-            let bat = battery.map { " • \($0)%" } ?? ""
-            return "\(name)\(bat)"
-        case .error(let msg):
-            return "Error: \(msg)"
+    /// Verde solo cuando llegan imágenes y Gemini las está recibiendo.
+    private var seeing: SignalState {
+        switch cameraState {
+        case .off: return .off
+        case .waiting: return .pending
+        case .live: return geminiClient.state == .active ? .on : .pending
+        case .failed: return .failed
         }
+    }
+
+    private var problem: String? {
+        if case .error(let message) = geminiClient.state { return message }
+        if case .error(let message) = glassesState { return message }
+        if case .failed(let message) = cameraState { return message }
+        return audioProblem
+    }
+
+    private func cameraChanged(_ state: GlassesCameraState) {
+        cameraState = state
+        if state == .off { lastFrame = nil }
+    }
+
+    private func frameArrived(_ jpegData: Data) {
+        lastFrame = UIImage(data: jpegData)
+        if geminiClient.state == .active {
+            geminiClient.sendVideoFrame(jpegData)
+        }
+    }
+
+    // MARK: - Acciones
+
+    private func toggleGlasses() {
+        Task {
+            if isGlassesConnected {
+                await activeProvider.disconnect()
+            } else {
+                await activeProvider.connect()
+            }
+        }
+    }
+
+    private func toggleSession() {
+        if isRunning {
+            audioEngine.stop()
+            Task { await activeProvider.stopVideoStream() }
+            geminiClient.disconnect()
+            return
+        }
+
+        let apiKey = KeychainHelper.loadAPIKey()
+        audioEngine.onAudioInput = { pcmData in
+            geminiClient.sendAudioChunk(pcmData)
+        }
+        geminiClient.onAudioOutput = { pcmData in
+            audioEngine.enqueueOutputAudio(pcmData)
+        }
+        geminiClient.onInterrupted = {
+            audioEngine.interrupt()
+        }
+        audioProblem = nil
+        isStarting = true
+        Task {
+            defer { isStarting = false }
+            // Primero la cámara: el iPhone cambia a la Wi-Fi de las gafas y ese cambio
+            // cortaría un WebSocket ya abierto.
+            if selectedMode == .liveMultimodal && isGlassesConnected {
+                await activeProvider.startVideoStream(fps: settings.videoFPS)
+            }
+            do {
+                try audioEngine.start(routing: settings.interpreterRouting)
+                geminiClient.connect(apiKey: apiKey, settings: settings, profile: selectedProfile)
+            } catch {
+                await activeProvider.stopVideoStream()
+                audioProblem = error.localizedDescription
+            }
+        }
+    }
+
+    // MARK: - Subvistas
+
+    private var interpreterControls: some View {
+        HStack(spacing: 8) {
+            languagePicker($settings.sourceLanguage, title: isEs ? "Interlocutor" : "Speaker")
+            Image(systemName: settings.interpreterRouting == .bidirectional ? "arrow.left.arrow.right" : "arrow.right")
+                .foregroundStyle(.secondary)
+            languagePicker($settings.targetLanguage, title: isEs ? "Mi idioma" : "My language")
+            Spacer(minLength: 0)
+            Picker(isEs ? "Audio Intérprete" : "Interpreter Audio", selection: $settings.interpreterRouting) {
+                Image(systemName: "ear")
+                    .accessibilityLabel(InterpreterRouting.glassesOnly.title(in: lang))
+                    .tag(InterpreterRouting.glassesOnly)
+                Image(systemName: "person.2.fill")
+                    .accessibilityLabel(InterpreterRouting.bidirectional.title(in: lang))
+                    .tag(InterpreterRouting.bidirectional)
+            }
+            .pickerStyle(.segmented)
+            .frame(width: 100)
+        }
+        .disabled(isRunning || isStarting)
+    }
+
+    private func languagePicker(_ selection: Binding<SupportedLanguage>, title: String) -> some View {
+        Menu {
+            Picker(title, selection: selection) {
+                ForEach(SupportedLanguage.allCases) { item in
+                    Text(item.label(in: lang)).tag(item)
+                }
+            }
+        } label: {
+            Text(selection.wrappedValue.label(in: lang))
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .accessibilityLabel("\(title): \(selection.wrappedValue.label(in: lang))")
+    }
+
+    private var conversation: some View {
+        NavigationStack {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 14) {
+                    ForEach(geminiClient.transcripts) { CaptionLine(entry: $0) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding()
+            }
+            .defaultScrollAnchor(.bottom)
+            .background(BrandTheme.surfaceDark)
+            .navigationTitle(isEs ? "Conversación" : "Conversation")
+            .navigationBarTitleDisplayMode(.inline)
+        }
+        .presentationDetents([.medium, .large])
+        .preferredColorScheme(.dark)
     }
 }

@@ -51,6 +51,13 @@ struct SettingsView: View {
                     TextEditor(text: $settings.customSystemPrompt)
                         .frame(minHeight: 100)
                 }
+
+                Section(isEs ? "Acerca de" : "About") {
+                    LabeledContent(isEs ? "Versión" : "Version", value: BuildInfo.version)
+                    LabeledContent(isEs ? "Compilada" : "Built", value: BuildInfo.date(in: settings.appLanguage))
+                    LabeledContent(isEs ? "Código" : "Commit", value: BuildInfo.commit)
+                }
+                .textSelection(.enabled)
             }
             .navigationTitle(isEs ? "Ajustes" : "Settings")
             .toolbar {
@@ -63,5 +70,32 @@ struct SettingsView: View {
                 }
             }
         }
+    }
+}
+
+/// Datos que la fase "Stamp Build Info" graba en Info.plist en cada compilación.
+private enum BuildInfo {
+    private static func value(_ key: String) -> String {
+        Bundle.main.object(forInfoDictionaryKey: key) as? String ?? "—"
+    }
+
+    static var version: String {
+        "\(value("CFBundleShortVersionString")) (\(value("CFBundleVersion")))"
+    }
+
+    /// Un "+" final indica que había cambios sin commit.
+    static var commit: String {
+        #if DEBUG
+        value("SANTiaGOCommit") + " · Debug"
+        #else
+        value("SANTiaGOCommit")
+        #endif
+    }
+
+    static func date(in language: AppLanguage) -> String {
+        guard let date = ISO8601DateFormatter().date(from: value("SANTiaGOBuildDate")) else { return "—" }
+        return date.formatted(
+            Date.FormatStyle(date: .abbreviated, time: .shortened, locale: Locale(identifier: language.rawValue))
+        )
     }
 }

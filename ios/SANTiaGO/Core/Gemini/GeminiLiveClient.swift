@@ -12,7 +12,7 @@ struct TranscriptEntry: Identifiable, Equatable {
     let id = UUID()
     let timestamp = Date()
     let speaker: Speaker
-    let text: String
+    var text: String
 
     enum Speaker: String {
         case input = "Entrada"
@@ -30,6 +30,7 @@ final class GeminiLiveClient: NSObject, ObservableObject {
     private var webSocketTask: URLSessionWebSocketTask?
     private var urlSession: URLSession?
     private var isSetupComplete = false
+    private var startsNewTurn = true
 
     func connect(apiKey: String, settings: BridgeSettings, profile: PromptProfile) {
         let cleanKey = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -175,6 +176,13 @@ final class GeminiLiveClient: NSObject, ObservableObject {
 
         guard let serverContent = json["serverContent"] as? [String: Any] else { return }
 
+        // Si el servidor sigue respondiendo, la sesión está viva aunque hubiera un error pasajero.
+        DispatchQueue.main.async {
+            if self.webSocketTask != nil, self.isSetupComplete, self.state != .active {
+                self.state = .active
+            }
+        }
+
         if let interrupted = serverContent["interrupted"] as? Bool, interrupted {
             onInterrupted?()
         }
@@ -187,6 +195,10 @@ final class GeminiLiveClient: NSObject, ObservableObject {
         if let outputTrans = serverContent["outputTranscription"] as? [String: Any],
            let text = outputTrans["text"] as? String, !text.isEmpty {
             appendTranscript(.gemini, text: text)
+        }
+
+        if serverContent["turnComplete"] as? Bool == true {
+            DispatchQueue.main.async { self.startsNewTurn = true }
         }
 
         if let modelTurn = serverContent["modelTurn"] as? [String: Any],
@@ -203,7 +215,14 @@ final class GeminiLiveClient: NSObject, ObservableObject {
 
     private func appendTranscript(_ speaker: TranscriptEntry.Speaker, text: String) {
         DispatchQueue.main.async {
-            self.transcripts.append(TranscriptEntry(speaker: speaker, text: text))
+            // El texto llega a trozos: se une al último mensaje de la misma voz en el mismo turno.
+            if !self.startsNewTurn, let last = self.transcripts.indices.last,
+               self.transcripts[last].speaker == speaker {
+                self.transcripts[last].text += text
+            } else {
+                self.transcripts.append(TranscriptEntry(speaker: speaker, text: text))
+            }
+            self.startsNewTurn = false
         }
     }
 }

@@ -1,8 +1,20 @@
 import AVFoundation
+import Combine
 import Foundation
+
+/// Lo que la pantalla necesita saber del audio. Solo se modifica en el hilo principal.
+final class AudioMeter: ObservableObject {
+    @Published fileprivate(set) var isCapturing = false
+    @Published fileprivate(set) var inputLevel: Double = 0
+    @Published fileprivate(set) var isPlaying = false
+    @Published fileprivate(set) var usesBluetoothMic = false
+}
 
 final class AudioEngine {
     var onAudioInput: ((Data) -> Void)?
+
+    let meter = AudioMeter()
+    private var pendingBuffers = 0
 
     private let engine = AVAudioEngine()
     private let playerNode = AVAudioPlayerNode()
@@ -56,6 +68,7 @@ final class AudioEngine {
             do {
                 try self.startEngine()
             } catch {
+                self.meter.isCapturing = false
                 print("AudioEngine restart error: \(error)")
             }
         }
@@ -77,6 +90,8 @@ final class AudioEngine {
         engine.prepare()
         try engine.start()
         playerNode.play()
+        meter.usesBluetoothMic = AVAudioSession.sharedInstance().currentRoute.inputs
+            .contains { $0.portType == .bluetoothHFP }
     }
 
     func stop() {
@@ -89,6 +104,8 @@ final class AudioEngine {
         playerNode.stop()
         engine.stop()
         isRunning = false
+        meter.isCapturing = false
+        meter.inputLevel = 0
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
@@ -106,7 +123,18 @@ final class AudioEngine {
                 channelData[0][i] = Float(Int16(littleEndian: sample)) / 32_768
             }
         }
-        playerNode.scheduleBuffer(buffer)
+        // Se llama desde el hilo del WebSocket; el contador vive en el principal.
+        DispatchQueue.main.async {
+            self.pendingBuffers += 1
+            self.meter.isPlaying = true
+        }
+        playerNode.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { [weak self] _ in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.pendingBuffers -= 1
+                if self.pendingBuffers == 0 { self.meter.isPlaying = false }
+            }
+        }
     }
 
     func interrupt() {
@@ -138,5 +166,15 @@ final class AudioEngine {
         let byteCount = Int(outBuffer.frameLength) * 2
         let data = Data(bytes: channelData[0], count: byteCount)
         onAudioInput?(data)
+
+        let samples = UnsafeBufferPointer(start: channelData[0], count: Int(outBuffer.frameLength))
+        let energy = samples.reduce(0.0) { $0 + pow(Double($1) / 32_768, 2) } / Double(samples.count)
+        // De -50 dB (silencio) a -15 dB (voz cercana).
+        let level = min(1, max(0, (10 * log10(max(energy, 1e-9)) + 50) / 35))
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.isRunning else { return }
+            self.meter.isCapturing = true
+            self.meter.inputLevel = level
+        }
     }
 }
